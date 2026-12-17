@@ -5,7 +5,7 @@ from textual.widgets import Footer, Static
 
 from Player import Player
 
-p = Path(r'C:\Users\mechty\Music\Music')
+p = Path(r'') #Here put the path of your Music
 
 
 
