@@ -1,11 +1,11 @@
 
 from pathlib import Path
 from textual.app import App, ComposeResult
-from textual.widgets import Footer, Static
+from textual.widgets import Footer, ProgressBar, Static
 
 from Player import Player
 
-p = Path(r'') #Here put the path of your Music
+p = Path(r'C:\Users\mechty\Music\Music')
 
 
 
@@ -22,21 +22,27 @@ class Main (App):
 
     def compose(self) -> ComposeResult:
         self.nombreCancion = Static("Cargando...")
+        self.DuracionBar = ProgressBar(show_eta=False)
         self.duracionCancion =Static("Cargando...")
         self.tiempoTranscurridoCancion = Static("Cargando...")
         self.shuffle = Static("Desactivado")
+        self.VolumeBar = ProgressBar(total=100, show_eta=False)
 
         yield self.nombreCancion
+        yield self.DuracionBar
         yield self.duracionCancion
         yield self.tiempoTranscurridoCancion
         yield self.shuffle
+        yield self.VolumeBar
         yield Footer()
 
     def on_mount(self) -> None:
         self.player = Player(p)
         self.player.loadPlaylist()
         self.player.loadSong()
-
+        self.DuracionBar.update(total=self.player.rawSongDuration())
+        self.DuracionBar.update (progress=0)
+        self.VolumeBar.update(progress=100)
         self.set_interval(0.25,self.actualizarInfo)
         self.player.playSong()
 
@@ -63,7 +69,11 @@ class Main (App):
         self.duracionCancion.update(self.player.songDuration())
         self.tiempoTranscurridoCancion.update(self.player.timeConcurred())
         self.shuffle.update(self.player.viewShuffleToggle())
+        self.DuracionBar.update(total=self.player.rawSongDuration(),progress=self.player.rawSongTimeTranscurred())
+        self.VolumeBar.update(progress=self.player.volumePercentage())
+
         self.player.autoPlay()
+
 
 app = Main ()
 app.run()
